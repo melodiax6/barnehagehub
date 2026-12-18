@@ -15,7 +15,7 @@ const {
   :count="count"
   :active-count="activeCount"
   :inactive-count="inactiveCount"
-  :employee-count="antallAnsatte"
+  :antall-ansatte="antallAnsatte"
 />
   <h2>Oversikt over medlemsbarnehager.</h2>
 </template>
