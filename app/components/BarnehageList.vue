@@ -19,10 +19,17 @@ const emit = defineEmits<{
 <template>
     <ul>
 <li v-for="item in barnehager" :key="item.id">
-  <p>Navn: {{ item.navn }}</p>
+  <p>Navn: 
+    <NuxtLink
+  :to="`/barnehager/${item.id}`"
+  class="text-blue-600 hover:underline"
+>
+  {{ item.navn }}
+</NuxtLink>
+  </p>
   <p>Kommune: {{ item.kommune }}</p>
   <p>Antall ansatte: {{ item.antallAnsatte }}</p>
-  <p>Aktiv: {{ item.aktiv ? 'Ja' : 'Nei' }}</p>
+  <p>Medlemsstatus: {{ item.aktiv ? 'Aktiv' : 'Inaktiv' }}</p>
 <button @click="emit('delete', item.id)">Slett</button>
 </li>
 </ul>
