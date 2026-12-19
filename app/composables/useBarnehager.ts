@@ -58,9 +58,10 @@ export function useBarnehager() {
 
   const searchQuery = ref('');
   const statusFilter = ref('alle');
+  const sortBy = ref('navn-asc');
 
-  const filteredBarnehager = computed(() => {
-    return barnehager.value.filter(b => {
+ const filteredBarnehager = computed(() => {
+  const filtered = barnehager.value.filter(b => {
       const matchesSearch = b.navn
         .toLowerCase()
         .includes(searchQuery.value.toLowerCase());
@@ -72,6 +73,21 @@ export function useBarnehager() {
 
       return matchesSearch && matchesStatus;
     });
+    switch (sortBy.value) {
+  case 'navn-asc':
+    filtered.sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+    break;
+  case 'navn-desc':
+    filtered.sort((a, b) => b.navn.localeCompare(a.navn, 'nb'));
+    break;  
+  case 'ansatte-asc':
+    filtered.sort((a, b) => a.antallAnsatte - b.antallAnsatte);
+    break;
+  case 'ansatte-desc':
+    filtered.sort((a, b) => b.antallAnsatte - a.antallAnsatte);
+    break;
+}
+    return filtered;
   });
 
   const addBarnehage = (data: BarnehageInput) => {
@@ -86,11 +102,15 @@ export function useBarnehager() {
     barnehager.value.push(newBarnehage);
   };
 const updateBarnehage = (id: number, data: BarnehageInput) => {
-    const index = barnehager.value.findIndex(b => b.id === id);
-    if (index !== -1) {
-      barnehager.value[index] = { ...barnehager.value[index], ...data };
-    }
-  };
+  const index = barnehager.value.findIndex(b => b.id === id);
+
+  if (index !== -1) {
+    barnehager.value[index] = {
+      ...data,
+      id
+    };
+  }
+};
   return {
     barnehager,
     count,
@@ -100,8 +120,9 @@ const updateBarnehage = (id: number, data: BarnehageInput) => {
     deleteBarnehage,
     searchQuery,
     statusFilter,
+    sortBy,
     filteredBarnehager,
     addBarnehage,
-    updateBarnehage
+    updateBarnehage 
   };
 }

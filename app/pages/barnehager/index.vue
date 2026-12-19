@@ -4,7 +4,8 @@ const {
   deleteBarnehage,
   searchQuery,
   statusFilter,
-  addBarnehage
+  sortBy,
+  addBarnehage,
 } = useBarnehager();
 
 </script>
@@ -15,6 +16,7 @@ const {
 <BarnehageFilters
   v-model:search-query="searchQuery"
   v-model:status-filter="statusFilter"
+  v-model:sort-by="sortBy"
 />  
 
 <BarnehageForm @add="addBarnehage" />
