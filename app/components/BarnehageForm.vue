@@ -22,6 +22,30 @@ const barnehage = reactive({
   aktiv: props.initialData?.aktiv ?? true
 });
 const isEditing = computed(() => !!props.initialData);  
+const errors = reactive({
+  navn: '',
+  kommune: '',
+  antallAnsatte: ''
+});
+const clearErrors = () => {
+  errors.navn = '';
+  errors.kommune = '';
+  errors.antallAnsatte = '';
+};
+const validateForm = () => {
+  clearErrors();
+
+  if (barnehage.navn.trim().length < 2) {
+    errors.navn = 'Navnet må inneholde minst 2 tegn.';
+  }
+  if (barnehage.kommune.trim().length < 2) {
+    errors.kommune = 'Kommunen må inneholde minst 2 tegn.';
+  }
+  if (!Number.isInteger(barnehage.antallAnsatte) || barnehage.antallAnsatte < 0) {
+   errors.antallAnsatte = 'Antall ansatte må være et heltall på 0 eller mer.';
+  }
+  return !errors.navn && !errors.kommune && !errors.antallAnsatte;
+};
 const clearForm = () => {
   barnehage.navn = '';
   barnehage.kommune = '';
@@ -30,14 +54,8 @@ const clearForm = () => {
 };
 
 const handleSubmit = () => {
-  if (
-    !barnehage.navn ||
-    !barnehage.kommune ||
-    !Number.isInteger(barnehage.antallAnsatte) ||
-    barnehage.antallAnsatte < 0
-  ) {
-    alert('Vennligst fyll ut alle feltene korrekt.');
-    return;
+  if (!validateForm()) {
+    return; 
   }
  if (isEditing.value) {
   emit('update', { ...barnehage });
@@ -48,13 +66,21 @@ const handleSubmit = () => {
 };
 </script>
 <template>
- <form @submit.prevent="handleSubmit">
+ <form @submit.prevent="handleSubmit" novalidate>
     <input
       v-model.trim="barnehage.navn"
       type="text"
       placeholder="Navn på barnehage"
     />
-
+<p v-if="errors.navn" class="text-sm text-red-600">
+  {{ errors.navn }}
+</p>
+<p v-if="errors.kommune" class="text-sm text-red-600">
+  {{ errors.kommune }}
+</p>    
+<p v-if="errors.antallAnsatte" class="text-sm text-red-600">
+  {{ errors.antallAnsatte }}        
+</p>
     <input
       v-model.trim="barnehage.kommune"
       type="text"
