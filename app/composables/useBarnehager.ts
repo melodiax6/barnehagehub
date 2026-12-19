@@ -85,7 +85,12 @@ export function useBarnehager() {
 
     barnehager.value.push(newBarnehage);
   };
-
+const updateBarnehage = (id: number, data: BarnehageInput) => {
+    const index = barnehager.value.findIndex(b => b.id === id);
+    if (index !== -1) {
+      barnehager.value[index] = { ...barnehager.value[index], ...data };
+    }
+  };
   return {
     barnehager,
     count,
@@ -96,6 +101,7 @@ export function useBarnehager() {
     searchQuery,
     statusFilter,
     filteredBarnehager,
-    addBarnehage
+    addBarnehage,
+    updateBarnehage
   };
 }

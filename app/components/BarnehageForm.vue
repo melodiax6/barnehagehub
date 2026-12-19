@@ -6,17 +6,22 @@ interface BarnehageInput {
   aktiv: boolean;
 }
 
+const props = defineProps<{
+  initialData?: BarnehageInput;
+}>();
+
 const emit = defineEmits<{
   add: [barnehage: BarnehageInput];
+  update: [barnehage: BarnehageInput];
 }>();
 
 const barnehage = reactive({
-  navn: '',
-  kommune: '',
-  antallAnsatte: 0,
-  aktiv: true
+  navn: props.initialData?.navn ?? '',
+  kommune: props.initialData?.kommune ?? '',
+  antallAnsatte: props.initialData?.antallAnsatte ?? 0,
+  aktiv: props.initialData?.aktiv ?? true
 });
-
+const isEditing = computed(() => !!props.initialData);  
 const clearForm = () => {
   barnehage.navn = '';
   barnehage.kommune = '';
@@ -24,7 +29,7 @@ const clearForm = () => {
   barnehage.aktiv = true;
 };
 
-const handleAddBarnehage = () => {
+const handleSubmit = () => {
   if (
     !barnehage.navn ||
     !barnehage.kommune ||
@@ -34,13 +39,16 @@ const handleAddBarnehage = () => {
     alert('Vennligst fyll ut alle feltene korrekt.');
     return;
   }
-  
+ if (isEditing.value) {
+  emit('update', { ...barnehage });
+} else {
   emit('add', { ...barnehage });
   clearForm();
+}
 };
 </script>
 <template>
- <form @submit.prevent="handleAddBarnehage">
+ <form @submit.prevent="handleSubmit">
     <input
       v-model.trim="barnehage.navn"
       type="text"
@@ -70,7 +78,7 @@ const handleAddBarnehage = () => {
     </label>
 
     <button type="submit">
-      Legg til barnehage
+      {{ isEditing ? 'Oppdater barnehage' : 'Legg til barnehage' }}
     </button>
   </form>
 </template>
