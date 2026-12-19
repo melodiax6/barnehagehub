@@ -12,17 +12,10 @@ const {
 <template>
   <h1>Medlemsbarnehager</h1>
 
-  <input
-    v-model="searchQuery"
-    type="text"
-    placeholder="Søk etter barnehage..."
-  />
-
-  <select v-model="statusFilter">
-    <option value="alle">Alle</option>
-    <option value="aktive">Aktive</option>
-    <option value="inaktive">Inaktive</option>
-  </select>
+<BarnehageFilters
+  v-model:search-query="searchQuery"
+  v-model:status-filter="statusFilter"
+/>  
 
 <BarnehageForm @add="addBarnehage" />
 
