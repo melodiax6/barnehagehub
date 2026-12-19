@@ -4,8 +4,16 @@ const route = useRoute();
 const { barnehager, updateBarnehage } = useBarnehager();
 
 const barnehage = computed(() => {
-  return barnehager.value.find(b => b.id === Number(route.params.id))
+  return barnehager.value.find(
+    b => b.id === Number(route.params.id)
+  );
 });
+
+const handleUpdate = (data: Parameters<typeof updateBarnehage>[1]) => {
+  if (barnehage.value) {
+    updateBarnehage(barnehage.value.id, data);
+  }
+};
 </script>
 
 <template>
@@ -18,7 +26,7 @@ const barnehage = computed(() => {
 <BarnehageForm
   :key="barnehage.id"
   :initial-data="barnehage"
-  @update="(data) => updateBarnehage(barnehage.id, data)"
+  @update="handleUpdate"
 />
   </div>
 
