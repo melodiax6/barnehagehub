@@ -39,5 +39,6 @@ ALTER TABLE public.barnehager ENABLE ROW LEVEL SECURITY;
 
 GRANT SELECT ON public.barnehager TO service_role;
 GRANT SELECT ON public.kommuner TO service_role;
+GRANT INSERT ON public.barnehager TO service_role;
 
 COMMIT;
