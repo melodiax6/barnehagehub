@@ -37,4 +37,6 @@ ALTER TABLE public.fylker ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kommuner ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.barnehager ENABLE ROW LEVEL SECURITY;
 
+GRANT SELECT ON public.barnehager TO service_role;
+
 COMMIT;
