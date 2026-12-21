@@ -5,7 +5,7 @@ export default defineEventHandler(async () => {
 
   const { data, error } = await supabase
     .from('barnehager')
-    .select('*');
+   .select('*, kommuner(navn)');
 if (error) {
   console.error('Supabase error:', error);
 
