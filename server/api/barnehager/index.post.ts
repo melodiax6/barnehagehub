@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   const { data, error } = await supabase
     .from('barnehager')
     .insert(validatedData)
-    .select()
+    .select('*, kommuner(navn)')
     .single();
 
   if (error) {

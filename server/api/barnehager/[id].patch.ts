@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)
-    .select()
+    .select('*, kommuner(navn)')
     .maybeSingle();
 
   if (error) {

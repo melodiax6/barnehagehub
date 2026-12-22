@@ -1,38 +1,22 @@
-import { ref, computed } from 'vue';
-
-interface BarnehageInput {
-  navn: string;
-  kommune: string;
-  antallAnsatte: number;
-  aktiv: boolean;
-}
+import type {
+  Barnehage,
+  BarnehageInput,
+} from '#shared/types/barnehage';
 
 export function useBarnehager() {
-  const barnehager = useState('barnehager', () => [
-    {
-      id: 1,
-      navn: 'Solstua Barnehage',
-      kommune: 'Bodø',
-      antallAnsatte: 12,
-      aktiv: true
-    },
-    {
-      id: 2,
-      navn: 'Fjelltoppen Barnehage',
-      kommune: 'Oslo',
-      antallAnsatte: 8,
-      aktiv: false
-    },
-    {
-      id: 3,
-      navn: 'Skogstua Barnehage',
-      kommune: 'Trondheim',
-      antallAnsatte: 15,
-      aktiv: true
-    }
-  ]);
+  const {
+    data: barnehager,
+    pending,
+    error,
+    refresh,
+  } = useFetch<Barnehage[]>('/api/barnehager', {
+    key: 'barnehager',
+    default: () => [],
+  });
 
-  const nextId = useState('barnehager-next-id', () => 4);
+  const searchQuery = ref('');
+  const statusFilter = ref('alle');
+  const sortBy = ref('navn-asc');
 
   const count = computed(() => barnehager.value.length);
 
@@ -45,23 +29,13 @@ export function useBarnehager() {
   );
 
   const antallAnsatte = computed(() =>
-    barnehager.value.reduce((sum, b) => sum + b.antallAnsatte, 0)
+    barnehager.value.reduce(
+      (sum, b) => sum + b.antall_ansatte, 0
+    )
   );
 
-  const deleteBarnehage = (id: number) => {
-    const index = barnehager.value.findIndex(b => b.id === id);
-
-    if (index !== -1) {
-      barnehager.value.splice(index, 1);
-    }
-  };
-
-  const searchQuery = ref('');
-  const statusFilter = ref('alle');
-  const sortBy = ref('navn-asc');
-
- const filteredBarnehager = computed(() => {
-  const filtered = barnehager.value.filter(b => {
+  const filteredBarnehager = computed(() => {
+    const filtered = barnehager.value.filter(b => {
       const matchesSearch = b.navn
         .toLowerCase()
         .includes(searchQuery.value.toLowerCase());
@@ -73,56 +47,80 @@ export function useBarnehager() {
 
       return matchesSearch && matchesStatus;
     });
+
     switch (sortBy.value) {
-  case 'navn-asc':
-    filtered.sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
-    break;
-  case 'navn-desc':
-    filtered.sort((a, b) => b.navn.localeCompare(a.navn, 'nb'));
-    break;  
-  case 'ansatte-asc':
-    filtered.sort((a, b) => a.antallAnsatte - b.antallAnsatte);
-    break;
-  case 'ansatte-desc':
-    filtered.sort((a, b) => b.antallAnsatte - a.antallAnsatte);
-    break;
-}
+      case 'navn-asc':
+        filtered.sort((a, b) =>
+          a.navn.localeCompare(b.navn, 'nb')
+        );
+        break;
+
+      case 'navn-desc':
+        filtered.sort((a, b) =>
+          b.navn.localeCompare(a.navn, 'nb')
+        );
+        break;
+
+      case 'ansatte-asc':
+        filtered.sort((a, b) =>
+          a.antall_ansatte - b.antall_ansatte
+        );
+        break;
+
+      case 'ansatte-desc':
+        filtered.sort((a, b) =>
+          b.antall_ansatte - a.antall_ansatte
+        );
+        break;
+    }
+
     return filtered;
   });
 
-  const addBarnehage = (data: BarnehageInput) => {
-    const newBarnehage = {
-      id: nextId.value++,
-      navn: data.navn,
-      kommune: data.kommune,
-      antallAnsatte: data.antallAnsatte,
-      aktiv: data.aktiv
-    };
+  const addBarnehage = async (data: BarnehageInput) => {
+    await $fetch('/api/barnehager', {
+      method: 'POST',
+      body: data,
+    });
 
-    barnehager.value.push(newBarnehage);
+    await refresh();
   };
-const updateBarnehage = (id: number, data: BarnehageInput) => {
-  const index = barnehager.value.findIndex(b => b.id === id);
 
-  if (index !== -1) {
-    barnehager.value[index] = {
-      ...data,
-      id
-    };
-  }
-};
+  const updateBarnehage = async (
+    id: number,
+    data: BarnehageInput
+  ) => {
+    await $fetch(`/api/barnehager/${id}`, {
+      method: 'PATCH',
+      body: data,
+    });
+
+    await refresh();
+  };
+
+  const deleteBarnehage = async (id: number) => {
+    await $fetch(`/api/barnehager/${id}`, {
+      method: 'DELETE',
+    });
+
+    await refresh();
+  };
+
   return {
     barnehager,
+    pending,
+    error,
+    refresh,
     count,
     activeCount,
     inactiveCount,
     antallAnsatte,
-    deleteBarnehage,
     searchQuery,
     statusFilter,
     sortBy,
     filteredBarnehager,
     addBarnehage,
-    updateBarnehage 
+    updateBarnehage,
+    deleteBarnehage,
   };
 }

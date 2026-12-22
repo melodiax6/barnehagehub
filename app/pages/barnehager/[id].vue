@@ -1,40 +1,72 @@
 <script setup lang="ts">
+import type {
+  Barnehage,
+  BarnehageInput,
+} from '#shared/types/barnehage';
+
 const route = useRoute();
 
-const { barnehager, updateBarnehage } = useBarnehager();
+const {
+  data: barnehage,
+  pending,
+  error,
+  refresh,
+} = useFetch<Barnehage>(
+  () => `/api/barnehager/${route.params.id}`
+);
 
-const barnehage = computed(() => {
-  return barnehager.value.find(
-    b => b.id === Number(route.params.id)
-  );
-});
+const handleUpdate = async (data: BarnehageInput) => {
+  await $fetch(`/api/barnehager/${route.params.id}`, {
+    method: 'PATCH',
+    body: data,
+  });
 
-const handleUpdate = (data: Parameters<typeof updateBarnehage>[1]) => {
-  if (barnehage.value) {
-    updateBarnehage(barnehage.value.id, data);
-  }
+  await refresh();
+  await refreshNuxtData('barnehager');
 };
 </script>
 
 <template>
-  <div v-if="barnehage">
-<h1>{{ barnehage.navn }}</h1>
-<p>Kommune: {{ barnehage.kommune }}</p> 
-<p>Antall ansatte: {{ barnehage.antallAnsatte }}</p>
-<p>Medlemsstatus: {{ barnehage.aktiv ? 'Aktiv' : 'Inaktiv' }}</p>
+  <div class="space-y-6">
+    <p v-if="pending">
+      Laster barnehage...
+    </p>
 
-<BarnehageForm
-  :key="barnehage.id"
-  :initial-data="barnehage"
-  @update="handleUpdate"
-/>
-  </div>
+    <p v-else-if="error" role="alert" class="text-red-600">
+      {{
+        error.statusCode === 404
+          ? 'Barnehagen finnes ikke.'
+          : 'Kunne ikke hente barnehagen.'
+      }}
+    </p>
 
-  <div v-else>
-    <p>Barnehagen finnes ikke.</p>
+    <div v-else-if="barnehage" class="space-y-6">
+      <div class="space-y-2">
+        <h1 class="text-2xl font-bold">
+          {{ barnehage.navn }}
+        </h1>
+
+        <p>Organisasjonsnummer: {{ barnehage.organisasjonsnummer }}</p>
+        <p>Kommune: {{ barnehage.kommuner?.navn }}</p>
+        <p>Antall ansatte: {{ barnehage.antall_ansatte }}</p>
+        <p>Antall barn: {{ barnehage.antall_barn }}</p>
+        <p>E-post: {{ barnehage.email ?? 'Ikke registrert' }}</p>
+        <p>Medlem siden: {{ barnehage.medlem_siden }}</p>
+        <p>Medlemsstatus: {{ barnehage.aktiv ? 'Aktiv' : 'Inaktiv' }}</p>
+      </div>
+
+      <BarnehageForm
+        :key="barnehage.id"
+        :initial-data="barnehage"
+        :on-save="handleUpdate"
+      />
+    </div>
+
+    <NuxtLink
+      to="/barnehager"
+      class="text-blue-600 hover:underline"
+    >
+      Tilbake til medlemsoversikten
+    </NuxtLink>
   </div>
-  
- <NuxtLink to="/barnehager" class="text-blue-600 hover:underline">
-  Tilbake til medlemsoversikten
-</NuxtLink>
 </template>
