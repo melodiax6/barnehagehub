@@ -1,7 +1,9 @@
-import { getSupabase } from '../../utils/supabase';
+import { requireAdmin } from '../../utils/requireAdmin';
 import { validateBarnehage } from '../../utils/validateBarnehage';
 
 export default defineEventHandler(async (event) => {
+  const { supabase } = await requireAdmin(event);
+
   const id = Number(getRouterParam(event, 'id'));
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -11,7 +13,6 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const supabase = getSupabase();
   const body = await readBody(event);
   const validatedData = validateBarnehage(body);
 
@@ -44,7 +45,7 @@ export default defineEventHandler(async (event) => {
 
     throw createError({
       statusCode: 500,
-      statusMessage: 'Kunne ikke oppdatere barnehage',
+      statusMessage: 'Kunne ikke oppdatere barnehagen',
     });
   }
 

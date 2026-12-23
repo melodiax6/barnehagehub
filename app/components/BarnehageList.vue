@@ -3,6 +3,7 @@ import type { Barnehage } from '#shared/types/barnehage';
 
 defineProps<{
   barnehager: Barnehage[];
+  canDelete?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -27,7 +28,11 @@ const emit = defineEmits<{
       <p>Antall ansatte: {{ item.antall_ansatte }}</p>
       <p>Medlemsstatus: {{ item.aktiv ? 'Aktiv' : 'Inaktiv' }}</p>
 
-      <button @click="emit('delete', item.id)">
+      <button
+        v-if="canDelete"
+        type="button"
+        @click="emit('delete', item.id)"
+      >
         Slett
       </button>
     </li>

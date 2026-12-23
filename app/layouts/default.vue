@@ -1,6 +1,22 @@
+<script setup lang="ts">
+const { $supabase } = useNuxtApp();
+
+async function handleLogout() {
+  const { error } = await $supabase.auth.signOut();
+
+  if (error) {
+    alert('Kunne ikke logge ut. Prøv igjen.');
+    return;
+  }
+
+  clearNuxtData();
+  await navigateTo('/login');
+}
+</script>
+
 <template>
   <div class="flex min-h-screen">
-    <aside class="w-64 shrink-0 bg-slate-900 p-6 text-white">
+    <aside class="flex w-64 shrink-0 flex-col bg-slate-900 p-6 text-white">
       <NuxtLink to="/" class="mb-10 block text-xl font-bold">
         BarnehageHub
       </NuxtLink>
@@ -30,6 +46,14 @@
           Rapporter
         </NuxtLink>
       </nav>
+
+      <button
+        type="button"
+        class="mt-auto w-full rounded-lg px-4 py-3 text-left text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        @click="handleLogout"
+      >
+        Logg ut
+      </button>
     </aside>
 
     <main class="min-w-0 flex-1 bg-slate-50 p-8">

@@ -1,10 +1,10 @@
-import { getSupabase } from '../../utils/supabase';
+import { requireAdmin } from '../../utils/requireAdmin';
 import { validateBarnehage } from '../../utils/validateBarnehage';
 
 export default defineEventHandler(async (event) => {
-  const supabase = getSupabase();
-  const body = await readBody(event);
+  const { supabase } = await requireAdmin(event);
 
+  const body = await readBody(event);
   const validatedData = validateBarnehage(body);
 
   const { data, error } = await supabase

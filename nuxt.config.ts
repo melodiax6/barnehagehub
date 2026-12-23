@@ -7,11 +7,16 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
   },
 
   runtimeConfig: {
     supabaseUrl: '',
     supabaseSecretKey: '',
+
+    public: {
+      supabaseUrl: '',
+      supabasePublishableKey: '',
+    },
   },
 });

@@ -1,4 +1,4 @@
-import { getSupabase } from '../../utils/supabase';
+import { requireAuth } from '../../utils/requireAuth';
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'));
@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const supabase = getSupabase();
+  const { supabase } = await requireAuth(event);
 
   const { data, error } = await supabase
     .from('barnehager')

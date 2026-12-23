@@ -1,7 +1,7 @@
-import { getSupabase } from '../../utils/supabase';
+import { requireAuth } from '../../utils/requireAuth';
 
-export default defineEventHandler(async () => {
-  const supabase = getSupabase();
+export default defineEventHandler(async (event) => {
+  const { supabase } = await requireAuth(event);
 
   const { data, error } = await supabase
     .from('kommuner')

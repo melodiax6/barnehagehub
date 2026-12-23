@@ -1,6 +1,8 @@
-import { getSupabase } from '../../utils/supabase';
+import { requireAdmin } from '../../utils/requireAdmin';
 
 export default defineEventHandler(async (event) => {
+  const { supabase } = await requireAdmin(event);
+
   const id = Number(getRouterParam(event, 'id'));
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -9,8 +11,6 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'Ugyldig ID',
     });
   }
-
-  const supabase = getSupabase();
 
   const { data, error } = await supabase
     .from('barnehager')
@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
 
     throw createError({
       statusCode: 500,
-      statusMessage: 'Kunne ikke slette barnehage',
+      statusMessage: 'Kunne ikke slette barnehagen',
     });
   }
 

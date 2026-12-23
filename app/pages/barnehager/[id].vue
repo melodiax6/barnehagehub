@@ -5,6 +5,7 @@ import type {
 } from '#shared/types/barnehage';
 
 const route = useRoute();
+const { isAdmin } = useAuth();
 
 const {
   data: barnehage,
@@ -16,6 +17,10 @@ const {
 );
 
 const handleUpdate = async (data: BarnehageInput) => {
+  if (!isAdmin.value) {
+    throw new Error('Ingen tilgang');
+  }
+
   await $fetch(`/api/barnehager/${route.params.id}`, {
     method: 'PATCH',
     body: data,
@@ -56,6 +61,7 @@ const handleUpdate = async (data: BarnehageInput) => {
       </div>
 
       <BarnehageForm
+        v-if="isAdmin"
         :key="barnehage.id"
         :initial-data="barnehage"
         :on-save="handleUpdate"

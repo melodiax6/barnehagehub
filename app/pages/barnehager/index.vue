@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { isAdmin } = useAuth();
+
 const {
   filteredBarnehager,
   deleteBarnehage,
@@ -9,11 +11,12 @@ const {
   pending,
   error,
 } = useBarnehager();
+
 const deleteError = ref('');
 const deleting = ref(false);
 
 const handleDelete = async (id: number) => {
-  if (deleting.value) return;
+  if (!isAdmin.value || deleting.value) return;
 
   if (!window.confirm('Vil du slette denne barnehagen?')) {
     return;
@@ -31,6 +34,7 @@ const handleDelete = async (id: number) => {
   }
 };
 </script>
+
 <template>
   <h1>Medlemsbarnehager</h1>
 
@@ -40,7 +44,10 @@ const handleDelete = async (id: number) => {
     v-model:sort-by="sortBy"
   />
 
-  <BarnehageForm :on-save="addBarnehage" />
+  <BarnehageForm
+    v-if="isAdmin"
+    :on-save="addBarnehage"
+  />
 
   <p v-if="deleteError" role="alert" class="text-red-600">
     {{ deleteError }}
@@ -57,6 +64,7 @@ const handleDelete = async (id: number) => {
   <BarnehageList
     v-else
     :barnehager="filteredBarnehager"
+    :can-delete="isAdmin"
     @delete="handleDelete"
   />
 </template>
