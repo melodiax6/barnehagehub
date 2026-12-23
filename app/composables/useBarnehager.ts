@@ -1,3 +1,4 @@
+
 import type {
   Barnehage,
   BarnehageInput,
@@ -18,6 +19,8 @@ export function useBarnehager() {
   const statusFilter = ref('alle');
   const sortBy = ref('navn-asc');
 
+  // Dashboard statistics
+
   const count = computed(() => barnehager.value.length);
 
   const activeCount = computed(() =>
@@ -33,6 +36,39 @@ export function useBarnehager() {
       (sum, b) => sum + b.antall_ansatte, 0
     )
   );
+
+  const antallBarn = computed(() =>
+    barnehager.value.reduce(
+      (sum, b) => sum + b.antall_barn, 0
+    )
+  );
+
+  const manglendeEmail = computed(() =>
+    barnehager.value.filter(b => b.email === null).length
+  );
+
+  const aktivProsent = computed(() =>
+    count.value === 0
+      ? 0
+      : Math.round((activeCount.value / count.value) * 100)
+  );
+
+  const kommuneStats = computed(() => {
+    const groups = new Map<string, number>();
+
+    for (const b of barnehager.value) {
+      const navn = b.kommuner?.navn ?? 'Ukjent';
+
+      groups.set(navn, (groups.get(navn) ?? 0) + 1);
+    }
+
+    return Array.from(groups, ([navn, antall]) => ({
+      navn,
+      antall,
+    })).sort((a, b) => b.antall - a.antall);
+  });
+
+  // Filtering and sorting
 
   const filteredBarnehager = computed(() => {
     const filtered = barnehager.value.filter(b => {
@@ -77,6 +113,8 @@ export function useBarnehager() {
     return filtered;
   });
 
+  // CRUD operations
+
   const addBarnehage = async (data: BarnehageInput) => {
     await $fetch('/api/barnehager', {
       method: 'POST',
@@ -115,6 +153,10 @@ export function useBarnehager() {
     activeCount,
     inactiveCount,
     antallAnsatte,
+    antallBarn,
+    manglendeEmail,
+    aktivProsent,
+    kommuneStats,
     searchQuery,
     statusFilter,
     sortBy,
