@@ -6,3 +6,12 @@ export interface FylkeRapport {
   antall_barn: number;
   aktive: number;
 }
+
+export interface DatakvalitetRapport {
+  antall_barnehager: number;
+  manglende_email: number;
+  ugyldig_email: number;
+  utdaterte_opplysninger: number;
+  mulige_duplikater: number;
+  email_fullstendighet: number | null;
+}

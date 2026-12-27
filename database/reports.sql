@@ -24,3 +24,23 @@ GRANT SELECT ON public.fylke_rapport
 TO authenticated;
 
 COMMIT;
+
+BEGIN;
+
+CREATE OR REPLACE VIEW public.datakvalitet_rapport
+WITH (security_invoker = true)
+AS
+SELECT
+  COUNT(*) AS antall_barnehager,
+  COUNT(*) FILTER (
+    WHERE email IS NULL OR TRIM(email) = ''
+  ) AS manglende_email
+FROM public.barnehager;
+
+REVOKE ALL ON public.datakvalitet_rapport
+FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT ON public.datakvalitet_rapport
+TO authenticated;
+
+COMMIT;

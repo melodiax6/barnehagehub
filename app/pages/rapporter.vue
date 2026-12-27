@@ -1,6 +1,13 @@
 <script setup lang="ts">
 const { fylkeRapport, pending, error, refresh } = useRapporter();
 
+const {
+    datakvalitet,
+    pending: kvalitetPending,
+    error: kvalitetError,
+    refresh: refreshKvalitet,
+} = useDatakvalitet();
+
 const maxAntall = computed(() =>
     Math.max(1, ...fylkeRapport.value.map(f => f.antall_barnehager))
 );
@@ -16,9 +23,11 @@ const formatNumber = (value: number) =>
                 Rapporter
             </h1>
             <p class="mt-2 text-slate-500">
-                Medlemsstatistikk fordelt på fylker.
+                Medlemsstatistikk og analyse av datakvalitet.
             </p>
         </header>
+
+        <!-- Fylkesrapport -->
 
         <p v-if="pending" role="status">
             Laster rapporter...
@@ -35,6 +44,10 @@ const formatNumber = (value: number) =>
                 Prøv igjen
             </button>
         </div>
+
+        <p v-else-if="!fylkeRapport.length" class="text-slate-500">
+            Ingen fylkesstatistikk tilgjengelig.
+        </p>
 
         <template v-else>
             <section class="rounded-xl border border-slate-200 bg-white p-6">
@@ -110,5 +123,33 @@ const formatNumber = (value: number) =>
                 </div>
             </section>
         </template>
+
+        <!-- Datakvalitetsrapport -->
+
+        <p v-if="kvalitetPending" role="status">
+            Laster datakvalitetsrapport...
+        </p>
+
+        <div v-else-if="kvalitetError" role="alert">
+            <p class="text-red-600">
+                Kunne ikke hente datakvalitetsrapport.
+            </p>
+
+            <button
+                class="mt-2 underline"
+                @click="refreshKvalitet()"
+            >
+                Prøv igjen
+            </button>
+        </div>
+
+        <DatakvalitetStats
+            v-else-if="datakvalitet"
+            :rapport="datakvalitet"
+        />
+
+        <p v-else class="text-slate-500">
+            Ingen datakvalitetsrapport tilgjengelig.
+        </p>
     </div>
 </template>
