@@ -15,3 +15,9 @@ export interface DatakvalitetRapport {
   mulige_duplikater: number;
   email_fullstendighet: number | null;
 }
+
+export interface AIAnalyse {
+  oppsummering: string;
+  observasjoner: string[];
+  anbefalte_tiltak: string[];
+}

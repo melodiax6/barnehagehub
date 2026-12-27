@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { isAdmin } = useAuth();
 const { fylkeRapport, pending, error, refresh } = useRapporter();
 
 const {
@@ -151,5 +152,6 @@ const formatNumber = (value: number) =>
         <p v-else class="text-slate-500">
             Ingen datakvalitetsrapport tilgjengelig.
         </p>
+        <AIAnalyse v-if="isAdmin" />
     </div>
 </template>
