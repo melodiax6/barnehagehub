@@ -20,7 +20,6 @@ export default defineEventHandler(async (event) => {
     .from('barnehager')
     .update({
       ...validatedData,
-      updated_at: new Date().toISOString(),
     })
     .eq('id', id)
     .select('*, kommuner(navn)')
