@@ -19,9 +19,21 @@ export function useAIAnalyse() {
           method: 'POST',
         }
       );
-    } catch {
-      error.value = 'Kunne ikke generere AI-analyse.';
-    } finally {
+    } catch (err: unknown) {
+    const fetchError = err as {
+        statusCode?: number;
+        response?: { status?: number };
+    };
+
+    const status =
+        fetchError.statusCode ??
+        fetchError.response?.status;
+
+    error.value = status === 429
+        ? 'Du har nådd grensen for AI-analyser. Prøv igjen senere.'
+        : 'Kunne ikke generere AI-analyse. Prøv igjen senere.';
+}
+    finally {
       pending.value = false;
     }
   }

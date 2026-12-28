@@ -9,6 +9,23 @@ export default defineEventHandler(async (event) => {
   const { supabase } = await requireAdmin(event);
   const config = useRuntimeConfig(event);
 
+  const { data: allowed, error: rateLimitError } =
+    await supabase.rpc('check_ai_rate_limit');
+
+if (rateLimitError) {
+    throw createError({
+        statusCode: 500,
+        statusMessage: 'Kunne ikke kontrollere forespørselsgrensen',
+    });
+}
+
+if (allowed !== true) {
+    throw createError({
+        statusCode: 429,
+        statusMessage: 'For mange forespørsler. Prøv igjen senere.',
+    });
+}
+
   if (!config.openaiApiKey) {
     throw createError({
       statusCode: 503,
