@@ -82,7 +82,10 @@ const {
                     AI-genererte anbefalinger
                 </h3>
 
-                <ol class="list-decimal space-y-2 pl-5 text-sm text-slate-700">
+                <ol
+                    v-if="analyse.anbefalte_tiltak.length > 0"
+                    class="list-decimal space-y-2 pl-5 text-sm text-slate-700"
+                >
                     <li
                         v-for="(item, index) in analyse.anbefalte_tiltak"
                         :key="index"
@@ -90,15 +93,23 @@ const {
                         {{ item }}
                     </li>
                 </ol>
+
+                <p
+                    v-else
+                    role="status"
+                    class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800"
+                >
+                    Ingen registrerte avvik krever anbefalte tiltak.
+                </p>
             </div>
         </div>
 
         <p class="border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
-      Statistikk og observasjoner beregnes fra medlemsregisteret.
-Anbefalingene genereres av kunstig intelligens basert på
-aggregerte kvalitetsindikatorer.
-Ingen personopplysninger sendes til AI-tjenesten.
-Anbefalingene bør kvalitetssikres før bruk.
+            Statistikk og observasjoner beregnes fra medlemsregisteret.
+            Anbefalingene genereres av kunstig intelligens basert på
+            aggregerte kvalitetsindikatorer.
+            Ingen personopplysninger sendes til AI-tjenesten.
+            Anbefalingene bør kvalitetssikres før bruk.
         </p>
     </section>
 </template>

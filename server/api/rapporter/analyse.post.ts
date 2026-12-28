@@ -9,29 +9,33 @@ export default defineEventHandler(async (event) => {
   const { supabase } = await requireAdmin(event);
   const config = useRuntimeConfig(event);
 
-  const { data: allowed, error: rateLimitError } =
-    await supabase.rpc('check_ai_rate_limit');
-
-if (rateLimitError) {
-    throw createError({
-        statusCode: 500,
-        statusMessage: 'Kunne ikke kontrollere forespørselsgrensen',
-    });
-}
-
-if (allowed !== true) {
-    throw createError({
-        statusCode: 429,
-        statusMessage: 'For mange forespørsler. Prøv igjen senere.',
-    });
-}
-
   if (!config.openaiApiKey) {
     throw createError({
       statusCode: 503,
       statusMessage: 'AI-tjenesten er ikke konfigurert',
     });
   }
+
+  // Rate limiting
+
+  const { data: allowed, error: rateLimitError } =
+    await supabase.rpc('check_ai_rate_limit');
+
+  if (rateLimitError) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Kunne ikke kontrollere forespørselsgrensen',
+    });
+  }
+
+  if (allowed !== true) {
+    throw createError({
+      statusCode: 429,
+      statusMessage: 'For mange forespørsler. Prøv igjen senere.',
+    });
+  }
+
+  // Hent aggregerte rapportdata
 
   const [fylker, datakvalitet] = await Promise.all([
     supabase
@@ -111,7 +115,15 @@ if (allowed !== true) {
     );
   }
 
-  if (totalBarnehager === 0) {
+  // Kontroller om det finnes registrerte avvik
+
+  const hasQualityIssues =
+    quality.manglende_email > 0 ||
+    quality.ugyldig_email > 0 ||
+    quality.utdaterte_opplysninger > 0 ||
+    quality.mulige_duplikater > 0;
+
+  if (totalBarnehager === 0 || !hasQualityIssues) {
     return {
       oppsummering,
       observasjoner,
@@ -136,12 +148,16 @@ if (allowed !== true) {
       instructions: `
         Du er en rådgiver for datakvalitet i BarnehageHub.
 
-        Foreslå 3–5 konkrete og realistiske tiltak
+        Foreslå 1–5 konkrete og realistiske tiltak
         basert på de oppgitte kvalitetsindikatorene.
 
         Regler:
         - Svar på norsk bokmål.
         - Prioriter faktiske registrerte avvik.
+        - Foreslå bare tiltak som er relevante for registrerte avvik.
+        - Ikke foreslå korrigerende tiltak for indikatorer uten avvik.
+        - Unngå overlappende eller gjentakende anbefalinger.
+        - Prioriter kvalitet fremfor antall anbefalinger.
         - Ikke gjenta statistikk eller nøkkeltall.
         - Ikke oppgi numeriske verdier.
         - Ikke finn på problemer som ikke er registrert.
@@ -189,7 +205,7 @@ if (allowed !== true) {
     if (
       !result ||
       !Array.isArray(result.anbefalte_tiltak) ||
-      result.anbefalte_tiltak.length < 3 ||
+      result.anbefalte_tiltak.length < 1 ||
       result.anbefalte_tiltak.length > 5 ||
       !result.anbefalte_tiltak.every(
         (item: unknown) =>
