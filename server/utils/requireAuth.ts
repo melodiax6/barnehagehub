@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3';
+import { createError, type H3Event } from 'h3';
 import { getSupabaseUserClient } from './supabaseUser';
 
 export async function requireAuth(event: H3Event) {

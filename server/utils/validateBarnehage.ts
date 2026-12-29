@@ -1,3 +1,4 @@
+import { createError } from 'h3';
 export function validateBarnehage(input: unknown) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw createError({
