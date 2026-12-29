@@ -134,141 +134,218 @@ const handleSubmit = async () => {
 
 <template>
   <form
-    class="space-y-4 rounded-lg border border-slate-200 bg-white p-6"
+    class="space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
     novalidate
     @submit.prevent="handleSubmit"
   >
-    <h2 class="text-xl font-semibold">
-      {{ isEditing ? 'Rediger barnehage' : 'Ny barnehage' }}
-    </h2>
+    <header class="border-b border-slate-100 pb-5">
+      <h2 class="text-xl font-semibold text-slate-900">
+        {{ isEditing ? 'Rediger barnehage' : 'Ny barnehage' }}
+      </h2>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <label class="flex flex-col gap-1">
-        Navn
-        <input
-          v-model.trim="barnehage.navn"
-          class="rounded border p-2"
-          type="text"
-          required
-        />
-        <span class="text-sm text-red-600">
-          {{ errors.navn }}
-        </span>
-      </label>
+      <p class="mt-1 text-sm text-slate-500">
+        {{
+          isEditing
+            ? 'Oppdater informasjonen i medlemsregisteret.'
+            : 'Registrer en ny barnehage i medlemsregisteret.'
+        }}
+      </p>
 
-      <label class="flex flex-col gap-1">
-        Organisasjonsnummer
-        <input
-          v-model.trim="barnehage.organisasjonsnummer"
-          class="rounded border p-2"
-          type="text"
-          required
-        />
-        <span class="text-sm text-red-600">
-          {{ errors.organisasjonsnummer }}
-        </span>
-      </label>
+      <p class="mt-2 text-xs text-slate-500">
+        Felter merket med * er obligatoriske.
+      </p>
+    </header>
 
-      <label class="flex flex-col gap-1">
-        Kommune
-        <select
-          v-model="barnehage.kommune_id"
-          class="rounded border p-2"
-          :disabled="kommunerPending || !!kommunerError"
-          required
-        >
-          <option :value="0" disabled>
-            Velg kommune
-          </option>
+    <fieldset :disabled="saving" class="space-y-6">
+      <section class="space-y-4">
+        <h3 class="text-sm font-semibold text-slate-900">
+          Grunnleggende informasjon
+        </h3>
 
-          <option
-            v-for="kommune in kommuner"
-            :key="kommune.id"
-            :value="kommune.id"
+        <div class="grid gap-5 md:grid-cols-2">
+          <label class="form-field">
+            <span>Navn *</span>
+            <input
+              v-model.trim="barnehage.navn"
+              type="text"
+              placeholder="Barnehagens navn"
+              :aria-invalid="!!errors.navn"
+              required
+            />
+            <span v-if="errors.navn" class="field-error" role="alert">
+              {{ errors.navn }}
+            </span>
+          </label>
+
+          <label class="form-field">
+            <span>Organisasjonsnummer *</span>
+            <input
+              v-model.trim="barnehage.organisasjonsnummer"
+              type="text"
+              placeholder="Organisasjonsnummer"
+              :aria-invalid="!!errors.organisasjonsnummer"
+              required
+            />
+            <span
+              v-if="errors.organisasjonsnummer"
+              class="field-error"
+              role="alert"
+            >
+              {{ errors.organisasjonsnummer }}
+            </span>
+          </label>
+
+          <label class="form-field">
+            <span>Kommune *</span>
+            <select
+              v-model="barnehage.kommune_id"
+              :disabled="kommunerPending || !!kommunerError"
+              :aria-invalid="!!errors.kommune_id"
+              required
+            >
+              <option :value="0" disabled>
+                Velg kommune
+              </option>
+
+              <option
+                v-for="kommune in kommuner"
+                :key="kommune.id"
+                :value="kommune.id"
+              >
+                {{ kommune.navn }}
+              </option>
+            </select>
+
+            <span
+              v-if="kommunerPending"
+              role="status"
+              class="text-xs text-slate-500"
+            >
+              Laster kommuner...
+            </span>
+
+            <span v-if="kommunerError" class="field-error" role="alert">
+              Kunne ikke hente kommuner.
+            </span>
+
+            <span v-if="errors.kommune_id" class="field-error" role="alert">
+              {{ errors.kommune_id }}
+            </span>
+          </label>
+
+          <label class="form-field">
+            <span>
+              E-post
+              <span class="font-normal text-slate-500">(valgfritt)</span>
+            </span>
+            <input
+              v-model.trim="barnehage.email"
+              type="email"
+              placeholder="kontakt@example.com"
+              :aria-invalid="!!errors.email"
+            />
+            <span v-if="errors.email" class="field-error" role="alert">
+              {{ errors.email }}
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="space-y-4 border-t border-slate-100 pt-5">
+        <h3 class="text-sm font-semibold text-slate-900">
+          Kapasitet
+        </h3>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="form-field">
+            <span>Antall ansatte *</span>
+            <input
+              v-model.number="barnehage.antall_ansatte"
+              type="number"
+              min="0"
+              step="1"
+              :aria-invalid="!!errors.antall_ansatte"
+              required
+            />
+            <span
+              v-if="errors.antall_ansatte"
+              class="field-error"
+              role="alert"
+            >
+              {{ errors.antall_ansatte }}
+            </span>
+          </label>
+
+          <label class="form-field">
+            <span>Antall barn *</span>
+            <input
+              v-model.number="barnehage.antall_barn"
+              type="number"
+              min="0"
+              step="1"
+              :aria-invalid="!!errors.antall_barn"
+              required
+            />
+            <span
+              v-if="errors.antall_barn"
+              class="field-error"
+              role="alert"
+            >
+              {{ errors.antall_barn }}
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="space-y-4 border-t border-slate-100 pt-5">
+        <h3 class="text-sm font-semibold text-slate-900">
+          Medlemskap
+        </h3>
+
+        <div class="grid items-start gap-5 md:grid-cols-2">
+          <label class="form-field">
+            <span>Medlem siden *</span>
+            <input
+              v-model="barnehage.medlem_siden"
+              type="date"
+              :aria-invalid="!!errors.medlem_siden"
+              required
+            />
+            <span
+              v-if="errors.medlem_siden"
+              class="field-error"
+              role="alert"
+            >
+              {{ errors.medlem_siden }}
+            </span>
+          </label>
+
+          <label
+            class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4"
           >
-            {{ kommune.navn }}
-          </option>
-        </select>
+            <input
+              v-model="barnehage.aktiv"
+              type="checkbox"
+              class="h-5 w-5 shrink-0 accent-blue-600"
+            />
 
-        <span v-if="kommunerPending" class="text-sm">
-          Laster kommuner...
-        </span>
-
-        <span v-if="kommunerError" class="text-sm text-red-600">
-          Kunne ikke hente kommuner.
-        </span>
-
-        <span class="text-sm text-red-600">
-          {{ errors.kommune_id }}
-        </span>
-      </label>
-
-      <label class="flex flex-col gap-1">
-        E-post
-        <input
-          v-model.trim="barnehage.email"
-          class="rounded border p-2"
-          type="email"
-        />
-        <span class="text-sm text-red-600">
-          {{ errors.email }}
-        </span>
-      </label>
-
-      <label class="flex flex-col gap-1">
-        Antall ansatte
-        <input
-          v-model.number="barnehage.antall_ansatte"
-          class="rounded border p-2"
-          type="number"
-          min="0"
-          step="1"
-        />
-        <span class="text-sm text-red-600">
-          {{ errors.antall_ansatte }}
-        </span>
-      </label>
-
-      <label class="flex flex-col gap-1">
-        Antall barn
-        <input
-          v-model.number="barnehage.antall_barn"
-          class="rounded border p-2"
-          type="number"
-          min="0"
-          step="1"
-        />
-        <span class="text-sm text-red-600">
-          {{ errors.antall_barn }}
-        </span>
-      </label>
-
-      <label class="flex flex-col gap-1">
-        Medlem siden
-        <input
-          v-model="barnehage.medlem_siden"
-          class="rounded border p-2"
-          type="date"
-          required
-        />
-        <span class="text-sm text-red-600">
-          {{ errors.medlem_siden }}
-        </span>
-      </label>
-    </div>
-
-    <label class="flex items-center gap-2">
-      <input
-        v-model="barnehage.aktiv"
-        type="checkbox"
-      />
-      Aktivt medlemskap
-    </label>
+            <span>
+              <span class="block text-sm font-medium text-slate-800">
+                Aktivt medlemskap
+              </span>
+              <span class="mt-1 block text-xs text-slate-500">
+                Barnehagen er et aktivt medlem.
+              </span>
+            </span>
+          </label>
+        </div>
+      </section>
+    </fieldset>
 
     <p
       v-if="submitError"
       role="alert"
-      class="text-sm text-red-600"
+      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
     >
       {{ submitError }}
     </p>
@@ -276,23 +353,80 @@ const handleSubmit = async () => {
     <p
       v-if="successMessage"
       role="status"
-      class="text-sm text-green-700"
+      class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
     >
       {{ successMessage }}
     </p>
 
-    <button
-      type="submit"
-      :disabled="saving || kommunerPending || !!kommunerError"
-      class="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
-    >
-      {{
-        saving
-          ? 'Lagrer...'
-          : isEditing
-            ? 'Oppdater barnehage'
-            : 'Legg til barnehage'
-      }}
-    </button>
+    <footer class="flex justify-end border-t border-slate-100 pt-5">
+      <button
+        type="submit"
+        :disabled="saving || kommunerPending || !!kommunerError"
+        class="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+      >
+        {{
+          saving
+            ? 'Lagrer...'
+            : isEditing
+              ? 'Oppdater barnehage'
+              : 'Legg til barnehage'
+        }}
+      </button>
+    </footer>
   </form>
 </template>
+
+<style scoped>
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: white;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 400;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.form-field input::placeholder {
+  color: #64748b;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.form-field [aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.form-field input:disabled,
+.form-field select:disabled {
+  background: #f8fafc;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+</style>
