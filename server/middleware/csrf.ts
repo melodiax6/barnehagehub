@@ -16,8 +16,16 @@ export default defineEventHandler((event) => {
     return;
   }
 
+  const config = useRuntimeConfig(event);
+  const expectedOrigin = config.appOrigin;
   const origin = getHeader(event, 'origin');
-  const expectedOrigin = getRequestURL(event).origin;
+
+  if (!expectedOrigin) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Applikasjonen er ikke riktig konfigurert',
+    });
+  }
 
   if (!origin || origin !== expectedOrigin) {
     throw createError({

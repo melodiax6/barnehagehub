@@ -1,16 +1,30 @@
 <script setup lang="ts">
 const { $supabase } = useNuxtApp();
 
+const isLoggingOut = ref(false);
+
 async function handleLogout() {
-  const { error } = await $supabase.auth.signOut();
+  if (isLoggingOut.value) return;
 
-  if (error) {
+  isLoggingOut.value = true;
+
+  try {
+    const { error } = await $supabase.auth.signOut({
+      scope: 'local',
+    });
+
+    if (error) throw error;
+
+    clearNuxtData();
+
+    await navigateTo('/login', {
+      replace: true,
+    });
+  } catch {
     alert('Kunne ikke logge ut. Prøv igjen.');
-    return;
+  } finally {
+    isLoggingOut.value = false;
   }
-
-  clearNuxtData();
-  await navigateTo('/login');
 }
 </script>
 
@@ -47,13 +61,14 @@ async function handleLogout() {
         </NuxtLink>
       </nav>
 
-      <button
-        type="button"
-        class="mt-auto w-full rounded-lg px-4 py-3 text-left text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
-        @click="handleLogout"
-      >
-        Logg ut
-      </button>
+    <button
+  type="button"
+  :disabled="isLoggingOut"
+  class="mt-auto w-full rounded-lg px-4 py-3 text-left text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+  @click="handleLogout"
+>
+  {{ isLoggingOut ? 'Logger ut...' : 'Logg ut' }}
+</button>
     </aside>
 
     <main class="min-w-0 flex-1 bg-slate-50 p-8">
